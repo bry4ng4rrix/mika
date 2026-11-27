@@ -17,19 +17,22 @@ router = APIRouter(prefix="/products", tags=["Produits"], responses=PROTECTED)
 def list_products(
     db: DbSession,
     filters: Annotated[ProductFilters, Query()],
-    _: Annotated[User, require_permission(P.PRODUCT_VIEW)],
+    current_user: Annotated[User, require_permission(P.PRODUCT_VIEW)],
 ):
-    """Recherche sur la référence ou le nom (insensible à la casse).
-    La référence et le nom ne sont pas uniques. Tri : `name`, `reference`, `selling_price`, `created_at`."""
-    return product_service.list_products(db, filters)
+    """Recherche sur la référence ou le nom (insensible à la casse). Un vendeur ne voit que les produits
+    de son bar. La référence et le nom ne sont pas uniques. Tri : `name`, `reference`, `selling_price`,
+    `created_at`."""
+    return product_service.list_products(db, current_user, filters)
 
 
 @router.get(
     "/{product_id}", response_model=ProductRead, summary="Détail d'un produit", responses=error_responses(404)
 )
-def get_product(product_id: int, db: DbSession, _: Annotated[User, require_permission(P.PRODUCT_VIEW)]):
-    """Retourne le produit, sa catégorie et son bénéfice unitaire."""
-    return product_service.get_product(db, product_id)
+def get_product(
+    product_id: int, db: DbSession, current_user: Annotated[User, require_permission(P.PRODUCT_VIEW)]
+):
+    """Retourne le produit, son bar, sa catégorie et son bénéfice unitaire."""
+    return product_service.get_visible_product(db, current_user, product_id)
 
 
 @router.post(

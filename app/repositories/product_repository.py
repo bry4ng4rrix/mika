@@ -46,6 +46,8 @@ def list_products(db: Session, filters: ProductFilters) -> PageResult[Product]:
         stmt = stmt.where(search_condition(filters.search))
     if filters.category_id is not None:
         stmt = stmt.where(Product.category_id == filters.category_id)
+    if filters.store_id is not None:
+        stmt = stmt.where(or_(Product.store_id == filters.store_id, Product.store_id.is_(None)))
     if filters.is_active is not None:
         stmt = stmt.where(Product.is_active == filters.is_active)
     stmt = apply_sort(stmt, filters.sort, SORT_FIELDS, "name", Product.id)

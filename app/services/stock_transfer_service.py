@@ -31,6 +31,7 @@ from app.schemas.stock_transfer import (
 )
 from app.services import audit_service, stock_service, store_access
 from app.services.product_service import get_active_product
+from app.utils.text import display_text
 
 
 def _move(
@@ -113,6 +114,11 @@ def create_transfer(
         raise InvalidTransfer("Le bar de destination doit être différent du bar source")
 
     products = [get_active_product(db, item.product_id) for item in data.items]
+    for product in products:
+        if product.store_id is not None and product.store_id != destination.id:
+            raise InvalidTransfer(
+                f"« {display_text(product.name)} » appartient à son bar : il ne peut pas en sortir"
+            )
     lines = _lock_lines(db, source, destination, [product.id for product in products])
     # Tout est vérifié avant de tirer la référence : un transfert refusé ne consomme pas de numéro.
     for product, item in zip(products, data.items, strict=True):

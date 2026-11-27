@@ -1,12 +1,10 @@
 """Bars. Un bar se crée sans vendeur ; les vendeurs y sont affectés depuis la gestion des
 utilisateurs (PUT /users/{id}/store)."""
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
 from app.core.exceptions import BusinessRuleError, ConflictError
-from app.models import Product, Stock, Store, User
+from app.models import Store, User
 from app.repositories import store_repository
 from app.repositories.base import PageResult
 from app.schemas.store import StoreCreate, StoreFilters, StoreRead, StoreUpdate
@@ -46,11 +44,6 @@ def create_store(db: Session, actor: User, data: StoreCreate, ip_address: str | 
     _ensure_unique_name(db, data.name)
     store = Store(**data.model_dump())
     db.add(store)
-    db.flush()
-    db.add_all(
-        Stock(store_id=store.id, product_id=product_id, alert_threshold=settings.DEFAULT_ALERT_THRESHOLD)
-        for product_id in db.scalars(select(Product.id).where(Product.is_active))
-    )
     _audit(db, actor, store, "store.create", ip_address)
     db.commit()
     return store

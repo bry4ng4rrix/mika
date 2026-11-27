@@ -6,14 +6,16 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import MONEY, Base, CreatedAtMixin, TimestampMixin, UpperCaseString
 from app.models.category import Category
+from app.models.store import Store
 
 if TYPE_CHECKING:
     from app.models.stock import Stock
 
 
 class Product(TimestampMixin, Base):
-    """Produit du catalogue.
+    """Produit d'un bar : il n'apparaît que dans ce bar (son catalogue, son stock, ses ventes).
 
+    `store_id` est vide pour les produits créés avant les bars indépendants (communs à tous).
     Ni la référence ni le nom ne sont uniques : seul `id` identifie un produit.
     Le produit n'a pas de champ stock : les quantités sont dans la table `stocks` (une ligne par bar).
     """
@@ -30,11 +32,13 @@ class Product(TimestampMixin, Base):
     reference: Mapped[str] = mapped_column(UpperCaseString(50), index=True)
     name: Mapped[str] = mapped_column(UpperCaseString(200), index=True)
     category_id: Mapped[int | None] = mapped_column(sa.ForeignKey("categories.id"), index=True)
+    store_id: Mapped[int | None] = mapped_column(sa.ForeignKey("stores.id"), index=True)
     purchase_price: Mapped[Decimal] = mapped_column(MONEY)
     selling_price: Mapped[Decimal] = mapped_column(MONEY)
     is_active: Mapped[bool] = mapped_column(default=True, server_default=sa.true())
 
     category: Mapped[Category | None] = relationship(back_populates="products", lazy="selectin")
+    store: Mapped[Store | None] = relationship(lazy="selectin")
     stocks: Mapped[list["Stock"]] = relationship(back_populates="product")
     images: Mapped[list["ProductImage"]] = relationship(
         back_populates="product",

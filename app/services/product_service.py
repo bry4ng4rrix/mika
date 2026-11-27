@@ -2,28 +2,36 @@
 
 from decimal import Decimal
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.exceptions import InactiveProduct, InvalidSellingPrice, ProductNotFound
-from app.models import Category, Product, Stock, Store, User
+from app.models import Category, Product, Stock, User
 from app.repositories import product_repository
 from app.repositories.base import PageResult
 from app.schemas.product import ProductCreate, ProductFilters, ProductRead, ProductUpdate
-from app.services import audit_service
+from app.services import audit_service, store_access
 from app.services.category_service import get_active_category
 from app.utils.text import display_text
 
 
-def list_products(db: Session, filters: ProductFilters) -> PageResult[Product]:
-    return product_repository.list_products(db, filters)
+def list_products(db: Session, user: User, filters: ProductFilters) -> PageResult[Product]:
+    """Un vendeur ne voit que les produits de son bar."""
+    store_id = store_access.visible_store_id(user, filters.store_id)
+    return product_repository.list_products(db, filters.model_copy(update={"store_id": store_id}))
 
 
 def get_product(db: Session, product_id: int) -> Product:
     product = db.get(Product, product_id)
     if product is None:
         raise ProductNotFound(f"Produit {product_id} introuvable")
+    return product
+
+
+def get_visible_product(db: Session, user: User, product_id: int) -> Product:
+    product = get_product(db, product_id)
+    if product.store_id is not None:
+        store_access.ensure_store_access(user, product.store_id)
     return product
 
 
@@ -63,15 +71,15 @@ def _audit(
 
 
 def create_product(db: Session, actor: User, data: ProductCreate, ip_address: str | None = None) -> Product:
-    """Crée le produit et sa ligne de stock à 0 dans chaque bar actif."""
+    """Crée le produit dans un bar (celui du vendeur, ou celui choisi par l'ADMIN), stock à 0."""
     ensure_valid_prices(data.purchase_price, data.selling_price)
     category = get_active_category(db, data.category_id) if data.category_id is not None else None
+    store = store_access.resolve_operation_store(db, actor, data.store_id)
 
-    product = Product(**data.model_dump(exclude={"category_id"}), category=category)
-    for store_id in db.scalars(select(Store.id).where(Store.is_active)):
-        product.stocks.append(
-            Stock(store_id=store_id, quantity=0, alert_threshold=settings.DEFAULT_ALERT_THRESHOLD)
-        )
+    product = Product(**data.model_dump(exclude={"category_id", "store_id"}), category=category, store=store)
+    product.stocks.append(
+        Stock(store_id=store.id, quantity=0, alert_threshold=settings.DEFAULT_ALERT_THRESHOLD)
+    )
     db.add(product)
     _audit(db, actor, product, "product.create", ip_address)
     db.commit()

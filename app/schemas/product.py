@@ -6,6 +6,7 @@ from pydantic import Field, computed_field, model_validator
 from app.core.exceptions import InvalidSellingPrice
 from app.schemas.category import CategorySummary
 from app.schemas.common import DisplayStr, InputModel, Money, ORMModel, PageQuery, UpdateModel, UpperStr
+from app.schemas.store import StoreSummary
 
 REFERENCE_PATTERN = r"^[A-Za-z0-9._/-]+$"
 
@@ -33,6 +34,7 @@ class ProductRead(ORMModel):
     name: DisplayStr = Field(description="Nom (non unique)")
     category_id: int | None
     category: CategorySummary | None
+    store: StoreSummary | None = Field(description="Bar du produit (null : ancien produit commun)")
     purchase_price: Money = Field(description="Prix de stock (prix d'achat)")
     selling_price: Money = Field(description="Prix de vente, toujours >= prix de stock")
     is_active: bool
@@ -53,6 +55,9 @@ class ProductCreate(InputModel):
     reference: UpperStr = Field(min_length=1, max_length=50, pattern=REFERENCE_PATTERN, examples=["P-001"])
     name: UpperStr = Field(min_length=2, max_length=200)
     category_id: int | None = Field(None, gt=0)
+    store_id: int | None = Field(
+        None, gt=0, description="Bar du produit : obligatoire pour un ADMIN, celui du vendeur sinon"
+    )
     purchase_price: Money = Field(description="Prix de stock (prix d'achat)")
     selling_price: Money = Field(description="Prix de vente : doit être >= prix de stock")
 
@@ -84,4 +89,5 @@ class ProductFilters(PageQuery):
         None, max_length=100, description="Nom, référence, catégorie, ou prix exact (ex. 200000 ou 200 000)"
     )
     category_id: int | None = None
+    store_id: int | None = Field(None, description="Produits de ce bar (et anciens produits communs)")
     is_active: bool | None = None
