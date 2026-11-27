@@ -1,14 +1,16 @@
-# CI/CD de valperso
+# CI/CD de Mika
 #
 #   1. backend  : Ruff + pytest (PostgreSQL 17 en service)
-#   2. frontend : flutter analyze + flutter test (sans les captures « visual », liées aux polices du poste)
-#   3. docker   : construction de l'image de production de l'API
-#   4. deploy   : sur main uniquement, compilation de la version web, copie sur le VPS et redémarrage
+#   2. frontend : application de gestion, flutter analyze + flutter test (sans les captures « visual »,
+#                 liées aux polices du poste)
+#   3. clients  : application des clients (clients_mobile), flutter analyze + flutter test
+#   4. docker   : construction de l'image de production de l'API
+#   5. deploy   : sur main uniquement, compilation des deux versions web, copie sur le VPS et redémarrage
 #                 (scripts/deploy.sh)
 #
-# Secrets à créer (Settings > Secrets and variables > Actions) :
+# Secrets (Settings > Secrets and variables > Actions) :
 #   VPS_HOST, VPS_USER, VPS_SSH_KEY, VPS_KNOWN_HOSTS   (voir DEPLOYMENT.md)
-# Variables optionnelles : VPS_PATH (défaut valperso), API_PORT (défaut 8020)
+# Variables optionnelles : VPS_PATH (défaut mika), API_PORT (défaut 8020)
 
 name: CI/CD
 
@@ -75,17 +77,43 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.44.8
+          flutter-version: 3.50.0
+          cache: true
+
+      - name: Dépendances
+        run: flutter pub get
+
+      # Les avis de dépréciation de Flutter 3.50 (material_ui) ne bloquent pas ; erreurs et warnings, si.
+      - name: Analyse
+        run: flutter analyze --no-fatal-infos
+
+      - name: Tests
+        run: flutter test --exclude-tags visual
+
+  clients:
+    name: Application des clients (analyse, tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: clients_mobile
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
           cache: true
 
       - name: Dépendances
         run: flutter pub get
 
       - name: Analyse
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Tests
-        run: flutter test --exclude-tags visual
+        run: flutter test
 
   docker:
     name: Image Docker de l'API
@@ -95,12 +123,12 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Construire l'image de production
-        run: docker build --build-arg INSTALL_DEV=false -t valperso-api:ci .
+        run: docker build --build-arg INSTALL_DEV=false -t mika-api:ci .
 
   deploy:
     name: Déploiement sur le VPS
-    # Le serveur héberge l'API et la version web de l'application : tout doit être vert.
-    needs: [backend, frontend, docker]
+    # Le serveur héberge l'API et les deux versions web : tout doit être vert.
+    needs: [backend, frontend, clients, docker]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -111,16 +139,17 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # scripts/deploy.sh compile la version web (flutter build web).
+      # scripts/deploy.sh compile les deux versions web (flutter build web).
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.44.8
+          flutter-version: 3.50.0
           cache: true
 
       - name: Dépendances Flutter
-        working-directory: frontend
-        run: flutter pub get
+        run: |
+          (cd frontend && flutter pub get)
+          (cd clients_mobile && flutter pub get)
 
       - name: Configurer SSH
         env:
@@ -140,7 +169,7 @@ jobs:
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
-          VPS_PATH: ${{ vars.VPS_PATH || 'valperso' }}
+          VPS_PATH: ${{ vars.VPS_PATH || 'mika' }}
           API_PORT: ${{ vars.API_PORT || '8020' }}
         run: SSH_KEY="$HOME/.ssh/deploy_key" bash scripts/deploy.sh
 

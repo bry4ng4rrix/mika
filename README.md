@@ -563,5 +563,6 @@ Détails du protocole : `app/api/v1/realtime.py`. Tests : `app/tests/test_realti
 - Titre et description des événements gardent la casse saisie (affichés tels quels au public).
 - Anti-spam : nginx accepte 5 réservations par minute et par adresse IP (`deploy/nginx.conf`), au-delà `429`.
 - Application des clients : `clients_mobile/` (Flutter) ; adresse de l'API : `flutter run --dart-define=API_URL=https://<serveur>`.
+- En production, la version web des clients est servie sous `/client/` (ex. http://157.173.103.147:8020/client/), voir [DEPLOYMENT.md](DEPLOYMENT.md).
 
 Tests : `app/tests/test_bar_public.py`.
