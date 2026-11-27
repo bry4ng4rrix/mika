@@ -1,0 +1,16 @@
+.env
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.vscode
+.idea
+# Hors de l'image de l'API : application Flutter, CI, sauvegardes et photos locales.
+frontend
+.github
+deploy
+backups
+media
