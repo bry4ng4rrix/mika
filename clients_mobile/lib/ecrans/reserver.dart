@@ -127,7 +127,7 @@ class _ReserverEcranState extends State<ReserverEcran> {
             child: ListView(
               padding: EdgeInsets.fromLTRB(20, haut + 24, 20, 130),
               children: [
-                Semantics(header: true, child: Text('Réserver une table', style: fraunces(40, poids: 650))),
+                Semantics(header: true, child: Text('Réserver une table', style: titreStyle(40, poids: 650))),
                 const SizedBox(height: 6),
                 const Text('Le bar vous rappelle pour confirmer.', style: TextStyle(color: fumee, fontSize: 15.5)),
                 if (snap.hasError)
@@ -139,7 +139,7 @@ class _ReserverEcranState extends State<ReserverEcran> {
                 else if (bars == null)
                   const Padding(
                     padding: EdgeInsets.all(32),
-                    child: Center(child: CircularProgressIndicator(color: ambre)),
+                    child: Center(child: CircularProgressIndicator(color: accent)),
                   )
                 else if (bars.isEmpty)
                   const Message(
@@ -165,10 +165,10 @@ class _ReserverEcranState extends State<ReserverEcran> {
         Align(
           alignment: Alignment.centerLeft,
           child: InputChip(
-            avatar: const Icon(Icons.nightlife_rounded, color: litchi, size: 18),
+            avatar: const Icon(Icons.nightlife_rounded, color: accent, size: 18),
             label: Text('Pour : ${soiree.titre}'),
             backgroundColor: velours,
-            side: const BorderSide(color: litchi),
+            side: const BorderSide(color: accent),
             deleteButtonTooltipMessage: 'Réserver sans cette soirée',
             onDeleted: () => soireeChoisie.value = null,
           ),
@@ -274,7 +274,7 @@ class _Etape extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 26, bottom: 12),
-    child: Semantics(header: true, child: Text(texte, style: fraunces(21, italique: true, poids: 500))),
+    child: Semantics(header: true, child: Text(texte, style: titreStyle(21, italique: true, poids: 500))),
   );
 }
 
@@ -300,9 +300,9 @@ class _Choix extends StatelessWidget {
           constraints: const BoxConstraints(minWidth: 64),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
           decoration: BoxDecoration(
-            color: choisi ? ambre : velours,
+            color: choisi ? accent : velours,
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: choisi ? ambre : filet),
+            border: Border.all(color: choisi ? accent : filet),
           ),
           child: Text(
             label,
@@ -341,16 +341,16 @@ class _PastilleJour extends StatelessWidget {
           duration: calme(context) ? Duration.zero : court,
           width: 60,
           decoration: BoxDecoration(
-            color: choisi ? ambre : velours,
+            color: choisi ? accent : velours,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: choisi ? ambre : filet),
+            border: Border.all(color: choisi ? accent : filet),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(jourCourt(jour), style: TextStyle(color: choisi ? nuit : fumee, fontSize: 13)),
-              Text('${jour.day}', style: fraunces(24, poids: 650, couleur: encre)),
-              Text(mois(jour), style: fraunces(12.5, italique: true, couleur: encre)),
+              Text('${jour.day}', style: titreStyle(24, poids: 650, couleur: encre)),
+              Text(mois(jour), style: titreStyle(12.5, italique: true, couleur: encre)),
             ],
           ),
         ),
@@ -392,7 +392,7 @@ class _Convives extends StatelessWidget {
                       child: Text(
                         '$valeur',
                         key: ValueKey(valeur),
-                        style: fraunces(46, poids: 700, couleur: ambre),
+                        style: titreStyle(46, poids: 700, couleur: accent),
                       ),
                     ),
                     Text(valeur > 1 ? 'personnes' : 'personne', style: const TextStyle(color: fumee)),
@@ -423,7 +423,7 @@ class _Convives extends StatelessWidget {
             if (valeur > _verres)
               Padding(
                 padding: const EdgeInsets.only(left: 6),
-                child: Text('+${valeur - _verres}', style: fraunces(18, couleur: ambre)),
+                child: Text('+${valeur - _verres}', style: titreStyle(18, couleur: accent)),
               ),
           ],
         ),
@@ -454,7 +454,7 @@ class ConfirmationEcran extends StatelessWidget {
                   Semantics(
                     header: true,
                     liveRegion: true,
-                    child: Text('Demande envoyée', textAlign: TextAlign.center, style: fraunces(38, poids: 650)),
+                    child: Text('Demande envoyée', textAlign: TextAlign.center, style: titreStyle(38, poids: 650)),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -474,7 +474,7 @@ class ConfirmationEcran extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('${majuscule(jour(r.date))}, ${heure(r.date)}', style: fraunces(22)),
+                        Text('${majuscule(jour(r.date))}, ${heure(r.date)}', style: titreStyle(22)),
                         const SizedBox(height: 6),
                         Text(
                           '${r.personnes} personne${r.personnes > 1 ? 's' : ''}, au nom de ${r.nom}',

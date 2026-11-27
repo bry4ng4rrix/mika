@@ -54,7 +54,7 @@ class Billet extends StatelessWidget {
           color: velours,
           child: InkWell(
             onTap: onTap,
-            splashColor: ambre.withValues(alpha: .12),
+            splashColor: accent.withValues(alpha: .12),
             child: IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -78,7 +78,7 @@ class Billet extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 if (ceSoir) const _CeSoir(),
-                                Text(soiree.titre, style: fraunces(20), maxLines: 2, overflow: TextOverflow.ellipsis),
+                                Text(soiree.titre, style: titreStyle(20), maxLines: 2, overflow: TextOverflow.ellipsis),
                                 const SizedBox(height: 6),
                                 Text(soiree.bar.nom, style: const TextStyle(color: fumee, fontSize: 13.5)),
                               ],
@@ -94,9 +94,9 @@ class Billet extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(jourCourt(d), style: fraunces(14, italique: true, couleur: fumee)),
-                        Text('${d.day}', style: fraunces(38, poids: 700, couleur: ambre)),
-                        Text(mois(d), style: fraunces(14, italique: true)),
+                        Text(jourCourt(d), style: titreStyle(14, italique: true, couleur: fumee)),
+                        Text('${d.day}', style: titreStyle(38, poids: 700, couleur: accent)),
+                        Text(mois(d), style: titreStyle(14, italique: true)),
                         const SizedBox(height: 4),
                         Text(heure(d), style: const TextStyle(color: fumee, fontSize: 12.5)),
                       ],
@@ -124,10 +124,10 @@ class _CeSoir extends StatelessWidget {
         Container(
           width: 7,
           height: 7,
-          decoration: const BoxDecoration(color: litchi, shape: BoxShape.circle),
+          decoration: const BoxDecoration(color: accent, shape: BoxShape.circle),
         ),
         const SizedBox(width: 6),
-        Text('ce soir', style: fraunces(14, italique: true, couleur: litchi)),
+        Text('ce soir', style: titreStyle(14, italique: true, couleur: accent)),
       ],
     ),
   );

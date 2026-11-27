@@ -183,10 +183,10 @@ final List<NavItem> allNavItems = [
 /// Entrées visibles pour cet utilisateur.
 List<NavItem> navItemsFor(CurrentUser user) => allNavItems.where((item) => item.isVisible(user)).toList();
 
-/// Barre du bas sur mobile : Accueil, Ventes, Réservations, Produits, Plus (Clients passe dans « Plus »).
+/// Barre du bas sur mobile : Accueil, Ventes, Bars, Produits, Plus (Réservations et Clients dans « Plus »).
 /// Une entrée sans permission est retirée ; « Plus » donne accès au reste.
 List<NavItem> bottomNavItemsFor(CurrentUser user) {
-  const bottomPaths = [Routes.home, Routes.sales, Routes.reservations, Routes.products];
+  const bottomPaths = [Routes.home, Routes.sales, Routes.stores, Routes.products];
   final visible = navItemsFor(user);
   return [
     for (final path in bottomPaths) ...visible.where((item) => item.path == path),

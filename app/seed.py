@@ -1,4 +1,7 @@
-"""Données initiales : permissions, rôles ADMIN et VENDEUR, Stock Local, société et premier ADMIN.
+"""Données initiales : permissions, rôles ADMIN et VENDEUR, société et premier ADMIN.
+
+Il n'y a plus de Stock Local : chaque bar a son propre stock (seed_central_store sert aux outils
+de développement et aux tests).
 
 Usage : python -m app.seed
 
@@ -102,7 +105,6 @@ def seed_initial_admin(db: Session, admin_role: Role) -> User | None:
 def run_seed(db: Session) -> None:
     permissions = seed_permissions(db)
     roles = seed_roles(db, permissions)
-    seed_central_store(db)
     seed_company(db)
     seed_initial_admin(db, roles[RoleName.ADMIN.value])
     db.commit()

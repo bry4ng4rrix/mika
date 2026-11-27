@@ -65,8 +65,8 @@ class _StoreFormScreenState extends State<StoreFormScreen> with ApiFormState {
         context,
         title: 'Créer le bar $name ?',
         message:
-            'Le bar est créé sans vendeur et sans stock. '
-            'Affectez ensuite un vendeur (Utilisateurs) et transférez des produits depuis le Stock Local.',
+            'Le bar est créé sans vendeur, avec tous les produits à 0. '
+            'Affectez ensuite un vendeur (Utilisateurs) et faites une entrée de stock.',
         confirmLabel: 'Créer',
       );
       if (!confirmed || !mounted) return;

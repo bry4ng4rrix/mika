@@ -70,14 +70,14 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
     super.dispose();
   }
 
-  /// Bar de la vente : celui du vendeur, ou le Stock Local par défaut pour l'administrateur.
+  /// Bar de la vente : celui du vendeur, ou le premier bar pour l'administrateur.
   Future<void> _initStore() async {
     if (!_user.canChooseStore) {
       if (_user.store != null && _cart.store?.id != _user.store!.id) _cart.setStore(_user.store);
     } else if (_cart.store == null) {
       final stores = await context.read<StoresRepository>().active();
-      final central = stores.where((store) => store.isCentral).firstOrNull;
-      if (central != null) _cart.setStore(central.ref);
+      final first = stores.firstOrNull;
+      if (first != null) _cart.setStore(first.ref);
     }
     if (!mounted) return;
     setState(() => _storeReady = true);

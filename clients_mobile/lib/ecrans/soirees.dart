@@ -25,7 +25,7 @@ class SoireesEcran extends StatelessWidget {
         builder: (context, snap) {
           final soirees = snap.data?.soirees;
           final enTete = <Widget>[
-            Semantics(header: true, child: Text('Soirées', style: fraunces(42, poids: 650))),
+            Semantics(header: true, child: Text('Soirées', style: titreStyle(42, poids: 650))),
             const SizedBox(height: 6),
             const Text('Concerts, DJ et soirées annoncés par le bar.', style: TextStyle(color: fumee, fontSize: 15.5)),
             const SizedBox(height: 8),
@@ -39,7 +39,7 @@ class SoireesEcran extends StatelessWidget {
               liste.add(
                 Padding(
                   padding: const EdgeInsets.only(top: 20, bottom: 10),
-                  child: Text(m, style: fraunces(20, italique: true, poids: 500, couleur: fumee)),
+                  child: Text(m, style: titreStyle(20, italique: true, poids: 500, couleur: fumee)),
                 ),
               );
             }
@@ -51,7 +51,7 @@ class SoireesEcran extends StatelessWidget {
             );
           }
           return RefreshIndicator(
-            color: ambre,
+            color: accent,
             onRefresh: recharger,
             child: ListView(
               padding: EdgeInsets.fromLTRB(16, haut + 24, 16, 120),
@@ -66,7 +66,7 @@ class SoireesEcran extends StatelessWidget {
                 else if (soirees == null)
                   const Padding(
                     padding: EdgeInsets.all(32),
-                    child: Center(child: CircularProgressIndicator(color: ambre)),
+                    child: Center(child: CircularProgressIndicator(color: accent)),
                   )
                 else if (soirees.isEmpty)
                   Message(
@@ -140,7 +140,7 @@ class SoireeEcran extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
             sliver: SliverList.list(
               children: [
-                Semantics(header: true, child: Text(s.titre, style: fraunces(36, poids: 650))),
+                Semantics(header: true, child: Text(s.titre, style: titreStyle(36, poids: 650))),
                 const SizedBox(height: 16),
                 _Ligne(icone: Icons.schedule_rounded, texte: quand),
                 _Ligne(
@@ -179,7 +179,7 @@ class _Ligne extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icone, color: ambre, size: 22),
+        Icon(icone, color: accent, size: 22),
         const SizedBox(width: 12),
         Expanded(child: Text(texte, style: const TextStyle(fontSize: 16, height: 1.4))),
       ],

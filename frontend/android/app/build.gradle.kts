@@ -32,6 +32,11 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    lint {
+        // shortcut: le lint d'AGP 9.3 plante sur image_picker avec un JDK 17 (List.removeLast) ; à retirer avec un JDK 21.
+        checkReleaseBuilds = false
+    }
 }
 
 kotlin {

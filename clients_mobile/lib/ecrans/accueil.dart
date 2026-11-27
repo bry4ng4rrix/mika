@@ -19,7 +19,7 @@ class AccueilEcran extends StatelessWidget {
         builder: (context, snap) {
           final d = snap.data;
           return RefreshIndicator(
-            color: ambre,
+            color: accent,
             onRefresh: recharger,
             child: ListView(
               padding: const EdgeInsets.only(bottom: 120),
@@ -37,7 +37,7 @@ class AccueilEcran extends StatelessWidget {
                 else if (d == null)
                   const Padding(
                     padding: EdgeInsets.all(32),
-                    child: Center(child: CircularProgressIndicator(color: ambre)),
+                    child: Center(child: CircularProgressIndicator(color: accent)),
                   )
                 else ...[
                   ..._soirees(context, d.soirees),
@@ -106,7 +106,7 @@ class _Enseigne extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(header: true, child: Text(i?.nom ?? ' ', style: fraunces(46, poids: 650))),
+          Semantics(header: true, child: Text(i?.nom ?? ' ', style: titreStyle(46, poids: 650))),
           if (lieu.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(lieu, style: const TextStyle(color: fumee, fontSize: 15.5)),
@@ -130,7 +130,7 @@ class _Titre extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(20, 28, 20, 12),
-    child: Semantics(header: true, child: Text(texte, style: fraunces(26, italique: true, poids: 500))),
+    child: Semantics(header: true, child: Text(texte, style: titreStyle(26, italique: true, poids: 500))),
   );
 }
 
@@ -146,14 +146,14 @@ class _Adresse extends StatelessWidget {
       children: [
         const Padding(
           padding: EdgeInsets.only(top: 3),
-          child: Icon(Icons.place_outlined, color: ambre, size: 22),
+          child: Icon(Icons.place_outlined, color: accent, size: 22),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(bar.nom, style: fraunces(20)),
+              Text(bar.nom, style: titreStyle(20)),
               if (bar.adresse != null) Text(titre(bar.adresse!), style: const TextStyle(color: fumee, height: 1.4)),
               if (bar.telephone != null)
                 SelectableText(bar.telephone!, style: const TextStyle(color: vanille, height: 1.6)),

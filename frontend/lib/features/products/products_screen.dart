@@ -77,14 +77,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
     _start();
   }
 
-  /// L'administrateur commence sur le Stock Local (sauf lien « stock faible / épuisés » : tous les bars).
+  /// L'administrateur commence sur le premier bar (sauf lien « stock faible / épuisés » : tous les bars).
   Future<void> _start() async {
     final allStores = widget.initialStockState != null;
     if (_mode == ProductsMode.store && _user.canChooseStore && _controller.filter('store_id') == null && !allStores) {
       final stores = await context.read<StoresRepository>().active();
-      final central = stores.where((store) => store.isCentral).firstOrNull;
+      final first = stores.firstOrNull;
       if (!mounted) return;
-      if (central != null) return _controller.setFilter('store_id', central.id);
+      if (first != null) return _controller.setFilter('store_id', first.id);
     }
     await _controller.load();
   }

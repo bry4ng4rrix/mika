@@ -54,7 +54,7 @@ def get_active_store(db: Session, store_id: int) -> Store:
 def get_central_store(db: Session) -> Store:
     store = store_repository.get_central(db)
     if store is None:
-        raise BusinessRuleError("Le Stock Local n'existe pas : lancez le script de seed (python -m app.seed)")
+        raise BusinessRuleError("Choisissez un bar", code="STORE_REQUIRED")
     return store
 
 

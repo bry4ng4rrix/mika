@@ -24,8 +24,6 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     await _load(dejaVu, 'DejaVu Sans', ['DejaVuSans.ttf']);
     AppTheme.testFontFallback = const ['DejaVu Sans'];
   }
-  // Police des titres, embarquée dans l'application.
-  await _load(Directory('assets/fonts'), 'Fraunces', ['Fraunces.ttf']);
   // Police à chasse fixe du ticket de caisse, embarquée dans l'application.
   await _load(Directory('assets/fonts'), 'ReceiptMono', ['DejaVuSansMono.ttf', 'DejaVuSansMono-Bold.ttf']);
   await testMain();

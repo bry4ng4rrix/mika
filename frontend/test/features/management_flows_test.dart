@@ -94,15 +94,17 @@ void main() {
   });
 
   testWidgets('transfert : confirmation puis résultat avec les stocks des deux bars', (tester) async {
+    final c209 = storeJson(id: 3, name: 'c209', central: false);
     final api = await _admin(tester, '/transfers/new', (api) {
+      api.on('GET', '/stores', (_) => page([_h109, c209]));
       api.on(
         'POST',
         '/stock-transfers',
         (_) => {
           'id': 1,
           'reference': 'TRF-2026-000001',
-          'source_store': storeJson(),
-          'destination_store': _h109,
+          'source_store': _h109,
+          'destination_store': c209,
           'status': 'COMPLETED',
           'items': [
             {
@@ -125,11 +127,11 @@ void main() {
         status: 201,
       );
     });
-    expect(find.text('Stock Local'), findsWidgets, reason: 'source par défaut : le Stock Local');
+    expect(find.text('H109'), findsWidgets, reason: 'source par défaut : le premier bar');
 
     await tester.tap(find.widgetWithText(DropdownButtonFormField<int?>, 'Bar de destination'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('H109').last);
+    await tester.tap(find.text('C209').last);
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Ajouter'));
@@ -147,15 +149,15 @@ void main() {
     await settle(tester);
 
     expect(api.calls('POST', '/stock-transfers').single.data, {
-      'source_store_id': 1,
-      'destination_store_id': 2,
+      'source_store_id': 2,
+      'destination_store_id': 3,
       'items': [
         {'product_id': 10, 'quantity': 4},
       ],
     });
     expect(find.text('Transfert TRF-2026-000001 effectué'), findsOneWidget);
-    expect(find.textContaining('Stock Local : 6'), findsOneWidget);
-    expect(find.textContaining('H109 : 4'), findsOneWidget);
+    expect(find.textContaining('H109 : 6'), findsOneWidget);
+    expect(find.textContaining('C209 : 4'), findsOneWidget);
   });
 
   testWidgets('utilisateur : changement de rôle confirmé deux fois (avant → après)', (tester) async {

@@ -21,10 +21,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  # Titres : Fraunces (police variable), licence libre : assets/fonts/Fraunces-OFL.txt
-  fonts:
-    - family: Fraunces
-      fonts:
-        - asset: assets/fonts/Fraunces.ttf
-        - asset: assets/fonts/Fraunces-Italic.ttf
-          style: italic

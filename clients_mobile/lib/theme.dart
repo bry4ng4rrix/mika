@@ -1,5 +1,5 @@
-/// « Comptoir de nuit » : la salle d'un bar le soir, éclairée par des suspensions ambrées.
-/// Mêmes couleurs que l'application de gestion (`frontend/lib/app/theme/colors.dart`).
+/// Thème sombre : noir et gris neutres, actions en blanc (comme l'application de gestion).
+/// La lumière chaude n'apparaît que dans les illustrations (lampes, verres).
 library;
 
 import 'dart:ui';
@@ -7,14 +7,14 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-const nuit = Color(0xFF1A0F1D); // fond
-const velours = Color(0xFF261729); // surfaces
-const veloursHaut = Color(0xFF311F35);
-const filet = Color(0xFF3D2B42); // bordures
-const ambre = Color(0xFFF4B544); // lumière des lampes, actions
-const vanille = Color(0xFFF6E9D6); // texte
-const fumee = Color(0xFFB9A6BC); // texte secondaire
-const litchi = Color(0xFFEE7A8E); // soirées, « ce soir »
+const nuit = Color(0xFF000000); // fond
+const velours = Color(0xFF111111); // surfaces
+const veloursHaut = Color(0xFF1C1C1C);
+const filet = Color(0xFF2A2A2A); // bordures
+const accent = Color(0xFFF2F2F2); // actions, éléments choisis (texte noir dessus)
+const vanille = Color(0xFFEDEDED); // texte
+const fumee = Color(0xFFA3A3A3); // texte secondaire
+const lumiere = Color(0xFFF4B544); // lumière des lampes : illustrations seulement
 const erreur = Color(0xFFF0616D);
 
 /// Durées : un retour d'action est court, une entrée en scène plus lente.
@@ -24,28 +24,23 @@ const moyen = Duration(milliseconds: 420);
 /// L'appareil demande moins d'animations : on affiche directement l'état final.
 bool calme(BuildContext context) => MediaQuery.disableAnimationsOf(context);
 
-/// Fraunces : serif souple, le ton d'une ardoise de bar. Réservée aux titres et aux dates.
-TextStyle fraunces(double taille, {double poids = 600, Color couleur = vanille, bool italique = false}) => TextStyle(
-  fontFamily: 'Fraunces',
+/// Titres et dates : police du système, en gras.
+TextStyle titreStyle(double taille, {double poids = 600, Color couleur = vanille, bool italique = false}) => TextStyle(
   fontSize: taille,
-  height: 1.08,
+  height: 1.1,
   color: couleur,
+  fontWeight: FontWeight.values[((poids / 100).round() - 1).clamp(0, 8)],
   fontStyle: italique ? FontStyle.italic : FontStyle.normal,
-  letterSpacing: taille >= 32 ? -0.6 : 0,
-  fontVariations: [
-    FontVariation('wght', poids),
-    const FontVariation('SOFT', 100),
-    FontVariation('opsz', taille.clamp(9, 144).toDouble()),
-  ],
+  letterSpacing: taille >= 32 ? -0.5 : 0,
 );
 
 final theme = ThemeData(
   brightness: Brightness.dark,
   scaffoldBackgroundColor: nuit,
   colorScheme: const ColorScheme.dark(
-    primary: ambre,
+    primary: accent,
     onPrimary: nuit,
-    secondary: litchi,
+    secondary: accent,
     onSecondary: nuit,
     surface: velours,
     onSurface: vanille,
@@ -69,12 +64,12 @@ final theme = ThemeData(
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
-      borderSide: const BorderSide(color: ambre, width: 1.6),
+      borderSide: const BorderSide(color: accent, width: 1.6),
     ),
   ),
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(
-      backgroundColor: ambre,
+      backgroundColor: accent,
       foregroundColor: nuit,
       minimumSize: const Size.fromHeight(54),
       shape: const StadiumBorder(),
@@ -82,7 +77,7 @@ final theme = ThemeData(
     ),
   ),
   textButtonTheme: TextButtonThemeData(
-    style: TextButton.styleFrom(foregroundColor: ambre, minimumSize: const Size(48, 48)),
+    style: TextButton.styleFrom(foregroundColor: accent, minimumSize: const Size(48, 48)),
   ),
   navigationBarTheme: NavigationBarThemeData(
     iconTheme: WidgetStateProperty.resolveWith(

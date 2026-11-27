@@ -91,10 +91,6 @@ flutter:
   # Police à chasse fixe du ticket de caisse (embarquée : le navigateur n'a pas de police système).
   # DejaVu Sans Mono, licence libre : assets/fonts/DejaVu-LICENSE.txt
   fonts:
-    # Titres : Fraunces (police variable), licence libre : assets/fonts/Fraunces-OFL.txt
-    - family: Fraunces
-      fonts:
-        - asset: assets/fonts/Fraunces.ttf
     - family: ReceiptMono
       fonts:
         - asset: assets/fonts/DejaVuSansMono.ttf

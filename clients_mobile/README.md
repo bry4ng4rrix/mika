@@ -13,6 +13,5 @@ flutter test
 ```
 
 - Une page web servie depuis un autre domaine que l'API doit être ajoutée à `CORS_ORIGINS` (`.env`).
-- Thème « comptoir de nuit » : `lib/theme.dart` (mêmes couleurs que l'application de gestion).
+- Thème noir : `lib/theme.dart` (mêmes couleurs que l'application de gestion).
 - Illustrations dessinées et animées : `lib/illustrations.dart` (fixes si l'appareil demande moins d'animations).
-- Police des titres : Fraunces, licence libre (`assets/fonts/Fraunces-OFL.txt`).

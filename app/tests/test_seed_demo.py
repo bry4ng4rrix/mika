@@ -25,4 +25,5 @@ def test_demo_seed_creates_accounts_stores_and_products_once(client, db, monkeyp
     me = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token['access_token']}"}).json()
     assert me["role"]["name"] == "VENDEUR" and me["store"]["name"] == "h109"
     local_stock = db.scalars(select(Product).where(Product.reference == "ACC-001")).one().stocks
-    assert [(line.store.is_central, line.quantity) for line in local_stock] == [(True, 30)]
+    # Une ligne par bar (à 0 dans les bars) ; le stock de démonstration est dans le Stock Local.
+    assert [(line.store.is_central, line.quantity) for line in local_stock if line.quantity] == [(True, 30)]

@@ -65,7 +65,7 @@ class Coque extends StatelessWidget {
               child: NavigationBar(
                 height: 66,
                 backgroundColor: Colors.transparent,
-                indicatorColor: ambre,
+                indicatorColor: accent,
                 labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
                 labelTextStyle: WidgetStateProperty.resolveWith(
                   (etats) => TextStyle(

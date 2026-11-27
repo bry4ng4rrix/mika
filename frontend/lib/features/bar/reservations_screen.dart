@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../../app/theme/colors.dart';
 import '../../app/theme/dimensions.dart';
-import '../../app/theme/typography.dart';
 import '../../core/api/paged_controller.dart';
 import '../../core/auth/permissions.dart';
 import '../../core/auth/session_controller.dart';
@@ -133,7 +132,6 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                 width: 220,
                 child: StoreSelector(
                   dense: true,
-                  barsOnly: true,
                   value: _controller.filter('store_id') as int?,
                   allLabel: 'Tous les bars',
                   onChanged: (store) => _controller.setFilter('store_id', store?.id),
@@ -168,7 +166,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(Formats.time(r.reservedFor), style: AppFonts.display(text.headlineSmall)),
+                      Text(Formats.time(r.reservedFor), style: text.titleLarge),
                       Text(_day.format(r.reservedFor.toLocal()), style: text.bodySmall),
                     ],
                   ),
@@ -181,7 +179,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                       Text('${people(r)}, ${r.store.label}', style: text.bodyMedium),
                       Text(r.phone, style: text.bodySmall),
                       if (r.eventTitle != null)
-                        Text(r.eventTitle!, style: text.bodySmall?.copyWith(color: AppColors.litchi)),
+                        Text(r.eventTitle!, style: text.bodySmall?.copyWith(fontWeight: FontWeight.w600)),
                       if (r.note != null)
                         Text(Formats.capitalize(r.note), style: text.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
                       const SizedBox(height: Gaps.xs),

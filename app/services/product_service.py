@@ -2,15 +2,16 @@
 
 from decimal import Decimal
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.exceptions import InactiveProduct, InvalidSellingPrice, ProductNotFound
-from app.models import Category, Product, Stock, User
+from app.models import Category, Product, Stock, Store, User
 from app.repositories import product_repository
 from app.repositories.base import PageResult
 from app.schemas.product import ProductCreate, ProductFilters, ProductRead, ProductUpdate
-from app.services import audit_service, store_access
+from app.services import audit_service
 from app.services.category_service import get_active_category
 from app.utils.text import display_text
 
@@ -62,15 +63,15 @@ def _audit(
 
 
 def create_product(db: Session, actor: User, data: ProductCreate, ip_address: str | None = None) -> Product:
-    """Crée le produit et sa ligne de stock à 0 dans le Stock Local."""
+    """Crée le produit et sa ligne de stock à 0 dans chaque bar actif."""
     ensure_valid_prices(data.purchase_price, data.selling_price)
     category = get_active_category(db, data.category_id) if data.category_id is not None else None
-    central = store_access.get_central_store(db)
 
     product = Product(**data.model_dump(exclude={"category_id"}), category=category)
-    product.stocks.append(
-        Stock(store_id=central.id, quantity=0, alert_threshold=settings.DEFAULT_ALERT_THRESHOLD)
-    )
+    for store_id in db.scalars(select(Store.id).where(Store.is_active)):
+        product.stocks.append(
+            Stock(store_id=store_id, quantity=0, alert_threshold=settings.DEFAULT_ALERT_THRESHOLD)
+        )
     db.add(product)
     _audit(db, actor, product, "product.create", ip_address)
     db.commit()

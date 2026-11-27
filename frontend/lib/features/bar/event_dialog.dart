@@ -150,7 +150,7 @@ class _EventDialogState extends State<_EventDialog> with ApiFormState {
               validator: Validators.text(required: true, min: 2, max: 150),
             ),
             const SizedBox(height: Gaps.md),
-            StoreSelector(value: _storeId, barsOnly: true, onChanged: (store) => setState(() => _storeId = store?.id)),
+            StoreSelector(value: _storeId, onChanged: (store) => setState(() => _storeId = store?.id)),
             const SizedBox(height: Gaps.md),
             _DateTimeField(label: 'Début', value: _startsAt, onChanged: (value) => setState(() => _startsAt = value)),
             const SizedBox(height: Gaps.md),

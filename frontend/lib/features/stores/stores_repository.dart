@@ -15,7 +15,7 @@ class StoresRepository {
   Future<List<Store>>? _activeCache;
 
   /// Tous les bars actifs (pour les listes de choix), gardés en mémoire jusqu'à une modification.
-  /// Le Stock Local arrive en premier.
+  /// Sans le Stock Local : chaque bar a son propre stock.
   Future<List<Store>> active({bool refresh = false}) {
     if (refresh) _activeCache = null;
     return _activeCache ??= _loadActive()
@@ -27,7 +27,7 @@ class StoresRepository {
 
   Future<List<Store>> _loadActive() async {
     final page = await list(const PageQuery(pageSize: PageQuery.maxPageSize, filters: {'is_active': true}));
-    return [...page.items.where((store) => store.isCentral), ...page.items.where((store) => !store.isCentral)];
+    return page.items.where((store) => !store.isCentral).toList();
   }
 
   void invalidate() => _activeCache = null;

@@ -71,11 +71,12 @@ void main() {
 
     final bar = find.byType(NavigationBar);
     expect(bar, findsOneWidget);
-    for (final label in ['Accueil', 'Ventes', 'Réservations', 'Produits', 'Plus']) {
+    for (final label in ['Accueil', 'Ventes', 'Produits', 'Plus']) {
       expect(find.descendant(of: bar, matching: find.text(label)), findsOneWidget);
     }
     await tester.tap(find.descendant(of: bar, matching: find.text('Plus')));
     await settle(tester);
+    expect(find.text('Réservations'), findsOneWidget);
     expect(find.text('Clients'), findsOneWidget);
     expect(find.text('Paiements et dettes'), findsOneWidget);
     expect(find.text('Messages'), findsOneWidget);

@@ -11,7 +11,7 @@ abstract final class AppTheme {
   @visibleForTesting
   static List<String> testFontFallback = const [];
 
-  /// Thème sombre : nuit de prune, actions ambrées.
+  /// Thème sombre : noir et gris neutres, actions en blanc.
   static ThemeData get dark => _build(
     brightness: Brightness.dark,
     background: AppColors.background,
@@ -27,7 +27,7 @@ abstract final class AppTheme {
     secondary: AppColors.accentMuted,
   );
 
-  /// Thème clair : fond lavande pâle, actions prune.
+  /// Thème clair : fond clair, actions en bleu.
   static ThemeData get light => _build(
     brightness: Brightness.light,
     background: AppColors.lightBackground,

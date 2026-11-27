@@ -62,7 +62,7 @@ from app.schemas.category import CategoryCreate
 from app.schemas.product import ProductCreate
 from app.schemas.stock import StockEntryCreate
 from app.schemas.store import StoreCreate
-from app.seed import run_seed
+from app.seed import run_seed, seed_central_store
 from app.services import (
     audit_service,
     category_service,
@@ -323,7 +323,8 @@ def apply_import(
     db: Session, data: LegacyData, merged: list[MergedProduct], addresses: dict[str, str]
 ) -> ImportReport:
     _ensure_empty_target(db)
-    run_seed(db)  # permissions, rôles, Stock Local et société (idempotent)
+    run_seed(db)  # permissions, rôles et société (idempotent)
+    seed_central_store(db)
     report = ImportReport(merged=merged)
 
     # Société.

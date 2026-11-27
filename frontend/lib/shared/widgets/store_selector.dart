@@ -15,7 +15,6 @@ class StoreSelector extends StatelessWidget {
     this.allLabel,
     this.excludeId,
     this.dense = false,
-    this.barsOnly = false,
   });
 
   final int? value;
@@ -31,16 +30,13 @@ class StoreSelector extends StatelessWidget {
   /// Version compacte pour une barre d'outils.
   final bool dense;
 
-  /// Sans le Stock Local (réserve centrale) : pour les événements et les réservations.
-  final bool barsOnly;
-
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<List<Store>>(
       future: context.read<StoresRepository>().active(),
       builder: (context, snapshot) {
         final stores = (snapshot.data ?? const <Store>[])
-            .where((store) => store.id != excludeId && !(barsOnly && store.isCentral))
+            .where((store) => store.id != excludeId)
             .toList();
         final known = stores.any((store) => store.id == value);
         return DropdownButtonFormField<int?>(

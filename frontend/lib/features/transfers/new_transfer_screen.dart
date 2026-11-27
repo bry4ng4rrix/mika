@@ -70,7 +70,7 @@ class _NewTransferScreenState extends State<NewTransferScreen> {
       final stores = await context.read<StoresRepository>().active();
       final initial =
           stores.where((store) => store.id == widget.sourceStoreId).firstOrNull ??
-          stores.where((store) => store.isCentral).firstOrNull;
+          stores.firstOrNull;
       _source = initial?.ref;
     }
     if (!mounted) return;

@@ -26,7 +26,7 @@ from app.schemas.category import CategoryCreate
 from app.schemas.product import ProductCreate
 from app.schemas.stock import StockEntryCreate
 from app.schemas.store import StoreCreate
-from app.seed import run_seed
+from app.seed import run_seed, seed_central_store
 from app.services import category_service, product_service, stock_service, store_access, store_service
 
 logger = logging.getLogger("seed_demo")
@@ -82,7 +82,8 @@ def _get_or_create_user(
 
 
 def run_demo_seed(db: Session) -> None:
-    run_seed(db)  # permissions, rôles, Stock Local, société
+    run_seed(db)  # permissions, rôles, société
+    seed_central_store(db)
     admin_role = role_repository.get_by_name(db, RoleName.ADMIN)
     seller_role = role_repository.get_by_name(db, RoleName.VENDEUR)
 

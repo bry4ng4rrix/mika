@@ -13,7 +13,7 @@ class TransfersRepository {
 
   Future<StockTransfer> get(int id) async => StockTransfer.fromJson(await _api.get('/stock-transfers/$id') as Json);
 
-  /// [lines] : product_id -> quantité. [sourceStoreId] null = bar par défaut (Stock Local pour un ADMIN).
+  /// [lines] : product_id -> quantité. [sourceStoreId] null = bar du vendeur.
   Future<StockTransfer> create({
     required int destinationStoreId,
     required Map<int, int> lines,

@@ -63,3 +63,20 @@ def test_operations_in_inactive_store_are_refused(client, factory, admin_headers
         json={"product_id": product.id, "quantity": 1, "store_id": store.id},
     )
     assert response.status_code == 400 and response.json()["code"] == "INACTIVE_STORE"
+
+
+def test_each_bar_gets_a_stock_line_for_each_product(client, factory, admin_headers):
+    """Sans passer par un stock central : produit et bar créés dans n'importe quel ordre."""
+    first = factory.store("Pharmacie")
+    product = client.post(
+        "/api/v1/products",
+        headers=admin_headers,
+        json={"reference": "B-01", "name": "Bière", "purchase_price": 2000, "selling_price": 3000},
+    ).json()
+    second = client.post("/api/v1/stores", headers=admin_headers, json={"name": "Colombiane"}).json()
+
+    for store_id in (first.id, second["id"]):
+        lines = client.get("/api/v1/stock", headers=admin_headers, params={"store_id": store_id}).json()[
+            "items"
+        ]
+        assert [(line["product"]["id"], line["quantity"]) for line in lines] == [(product["id"], 0)]

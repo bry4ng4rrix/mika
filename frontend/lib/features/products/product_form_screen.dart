@@ -151,7 +151,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> with ApiFormState
       saved = await submitToApi(() => repository.update(existing.id, changes));
     }
     if (saved == null || !mounted) return;
-    Notify.success(context, existing == null ? 'Produit créé (stock à 0 dans le Stock Local).' : 'Produit modifié.');
+    Notify.success(context, existing == null ? 'Produit créé (stock à 0 dans chaque bar).' : 'Produit modifié.');
     Navigator.of(context).pop(saved);
   }
 
@@ -264,7 +264,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> with ApiFormState
                 if (!_isEdit) ...[
                   const SizedBox(height: Gaps.md),
                   Text(
-                    'Le produit est ajouté au Stock Local avec une quantité de 0. '
+                    'Le produit est ajouté à chaque bar avec une quantité de 0. '
                     'Faites ensuite une entrée de stock pour l\'approvisionner.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),

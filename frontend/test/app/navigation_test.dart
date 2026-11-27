@@ -45,9 +45,9 @@ void main() {
     expect(items, isNot(contains('Historique des ventes')));
   });
 
-  test('barre du bas mobile : Accueil, Ventes, Réservations, Produits, Plus', () {
-    expect(labels(bottomNavItemsFor(vendeur)), ['Accueil', 'Ventes', 'Réservations', 'Produits', 'Plus']);
-    expect(labels(bottomNavItemsFor(admin)), ['Accueil', 'Ventes', 'Réservations', 'Produits', 'Plus']);
+  test('barre du bas mobile : Accueil, Ventes, Bars, Produits, Plus', () {
+    expect(labels(bottomNavItemsFor(vendeur)), ['Accueil', 'Ventes', 'Produits', 'Plus']);
+    expect(labels(bottomNavItemsFor(admin)), ['Accueil', 'Ventes', 'Bars', 'Produits', 'Plus']);
   });
 
   test('entrée de menu correspondant à un chemin', () {
