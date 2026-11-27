@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -18,6 +20,7 @@ import '../../shared/widgets/states.dart';
 import '../categories/categories_repository.dart';
 import '../categories/category_dialog.dart';
 import 'product_models.dart';
+import 'product_photos.dart';
 import 'products_repository.dart';
 import '../../shared/widgets/responsive_grid.dart';
 
@@ -42,6 +45,10 @@ class _ProductFormScreenState extends State<ProductFormScreen> with ApiFormState
   Product? _product;
   late Future<void> _ready = _load();
   List<Category> _categories = const [];
+
+  /// Photos choisies à la création : envoyées juste après (10 au maximum, comme l'API).
+  final List<(Uint8List, String)> _photos = [];
+  static const _maxPhotos = 10;
 
   bool get _isEdit => widget.productId != null;
 
@@ -97,6 +104,15 @@ class _ProductFormScreenState extends State<ProductFormScreen> with ApiFormState
     });
   }
 
+  Future<void> _addPhoto() async {
+    final source = await choosePhotoSource(context);
+    if (source == null || !mounted) return;
+    final file = await pickProductPhoto(source);
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    if (mounted) setState(() => _photos.add((bytes, file.name.isEmpty ? 'photo' : file.name)));
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) {
       return Notify.warning(context, 'Corrigez les champs signalés.');
@@ -113,6 +129,10 @@ class _ProductFormScreenState extends State<ProductFormScreen> with ApiFormState
     Product? saved;
     if (existing == null) {
       saved = await submitToApi(() => repository.create(data));
+      // Le produit existe : une photo refusée (format, taille) n'annule pas la création.
+      for (final (bytes, name) in saved == null ? const <(Uint8List, String)>[] : _photos) {
+        await submitToApi(() => repository.addImage(saved!.id, bytes, name));
+      }
     } else {
       final changes = <String, Object?>{};
       final diff = <FieldChange>[];
@@ -262,6 +282,58 @@ class _ProductFormScreenState extends State<ProductFormScreen> with ApiFormState
                   ],
                 ),
                 if (!_isEdit) ...[
+                  const SizedBox(height: Gaps.md),
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Photos', style: Theme.of(context).textTheme.titleSmall),
+                        const SizedBox(height: Gaps.sm),
+                        Wrap(
+                          spacing: Gaps.sm,
+                          runSpacing: Gaps.sm,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            for (final (index, (bytes, _)) in _photos.indexed)
+                              Stack(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(Radii.sm),
+                                    child: Image.memory(
+                                      bytes,
+                                      width: 80,
+                                      height: 80,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, _, _) => const SizedBox.square(
+                                        dimension: 80,
+                                        child: Icon(Icons.broken_image_outlined),
+                                      ),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    top: 0,
+                                    right: 0,
+                                    child: IconButton.filledTonal(
+                                      tooltip: 'Retirer la photo',
+                                      visualDensity: VisualDensity.compact,
+                                      iconSize: 16,
+                                      onPressed: () => setState(() => _photos.removeAt(index)),
+                                      icon: const Icon(Icons.close),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            if (_photos.length < _maxPhotos)
+                              OutlinedButton.icon(
+                                onPressed: _addPhoto,
+                                icon: const Icon(Icons.add_a_photo_outlined),
+                                label: const Text('Ajouter une photo'),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: Gaps.md),
                   Text(
                     'Le produit est ajouté à chaque bar avec une quantité de 0. '

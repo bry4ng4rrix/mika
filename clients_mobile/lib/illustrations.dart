@@ -155,13 +155,13 @@ class _ComptoirPainter extends CustomPainter {
           Offset(x + 2.5, y - hauteur + 4),
           Offset(x + 2.5, y - 4),
           Paint()
-            ..color = lumiere.withValues(alpha: .55 * lumiere)
+            ..color = lueur.withValues(alpha: .55 * lumiere)
             ..strokeWidth = 1.4,
         );
         x += bw + 5;
       }
       canvas.drawRect(Rect.fromLTWH(0, y, w, 3), Paint()..color = _abatJour);
-      canvas.drawRect(Rect.fromLTWH(0, y, w, 1), Paint()..color = lumiere.withValues(alpha: .25 * moyenne));
+      canvas.drawRect(Rect.fromLTWH(0, y, w, 1), Paint()..color = lueur.withValues(alpha: .25 * moyenne));
     }
 
     // Lampes : halo additif, cône de lumière, abat-jour, ampoule.
@@ -180,8 +180,8 @@ class _ComptoirPainter extends CustomPainter {
           ..blendMode = BlendMode.screen
           ..shader = RadialGradient(
             colors: [
-              lumiere.withValues(alpha: .42 * intensite),
-              lumiere.withValues(alpha: .10 * intensite),
+              lueur.withValues(alpha: .42 * intensite),
+              lueur.withValues(alpha: .10 * intensite),
               Colors.transparent,
             ],
             stops: const [0, .45, 1],
@@ -201,8 +201,8 @@ class _ComptoirPainter extends CustomPainter {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              lumiere.withValues(alpha: .20 * intensite),
-              lumiere.withValues(alpha: 0),
+              lueur.withValues(alpha: .20 * intensite),
+              lueur.withValues(alpha: 0),
             ],
           ).createShader(Rect.fromLTRB(-95, longueur, 95, comptoir)),
       );
@@ -223,7 +223,7 @@ class _ComptoirPainter extends CustomPainter {
       canvas.drawPath(abatJour, Paint()..color = _abatJour);
       canvas.drawOval(
         Rect.fromCenter(center: Offset(0, longueur + 6), width: 50, height: 7),
-        Paint()..color = Color.lerp(_abatJour, lumiere, intensite)!,
+        Paint()..color = Color.lerp(_abatJour, lueur, intensite)!,
       );
       canvas.drawCircle(ampoule, 6, Paint()..color = Color.lerp(const Color(0xFF4A4A4A), _ampoule, intensite)!);
       canvas.restore();
@@ -240,7 +240,7 @@ class _ComptoirPainter extends CustomPainter {
           colors: [_bois, nuit],
         ).createShader(bois),
     );
-    canvas.drawRect(Rect.fromLTWH(0, comptoir, w, 2), Paint()..color = lumiere.withValues(alpha: .15 + .45 * moyenne));
+    canvas.drawRect(Rect.fromLTWH(0, comptoir, w, 2), Paint()..color = lueur.withValues(alpha: .15 + .45 * moyenne));
 
     // Deux verres posés sur le comptoir.
     _coupe(canvas, Offset(w * .36, comptoir), 1, moyenne);
@@ -261,7 +261,7 @@ void _coupe(Canvas canvas, Offset pied, double echelle, double lumiere) {
     ..moveTo(pied.dx - 15 * s, pied.dy - 34 * s)
     ..quadraticBezierTo(pied.dx, pied.dy - 20 * s, pied.dx + 15 * s, pied.dy - 34 * s)
     ..close();
-  canvas.drawPath(liquide, Paint()..color = lumiere.withValues(alpha: .55 + .35 * lumiere));
+  canvas.drawPath(liquide, Paint()..color = lueur.withValues(alpha: .55 + .35 * lumiere));
   final verre = Path()
     ..moveTo(pied.dx - 17 * s, pied.dy - 36 * s)
     ..quadraticBezierTo(pied.dx, pied.dy - 16 * s, pied.dx + 17 * s, pied.dy - 36 * s)
@@ -276,7 +276,7 @@ void _tumbler(Canvas canvas, Offset pied, double lumiere) {
   final verre = Rect.fromLTRB(pied.dx - 10, pied.dy - 26, pied.dx + 10, pied.dy - 1);
   canvas.drawRect(
     Rect.fromLTRB(verre.left + 1, verre.top + 9, verre.right - 1, verre.bottom),
-    Paint()..color = lumiere.withValues(alpha: .45 + .3 * lumiere),
+    Paint()..color = lueur.withValues(alpha: .45 + .3 * lumiere),
   );
   canvas.drawRect(
     verre,
@@ -327,7 +327,7 @@ class _VerrePainter extends CustomPainter {
     canvas.save();
     canvas.clipPath(verre);
     final haut = size.height - (size.height - 6) * niveau.clamp(0, 1.1);
-    canvas.drawRect(Rect.fromLTRB(0, haut, size.width, size.height), Paint()..color = lumiere);
+    canvas.drawRect(Rect.fromLTRB(0, haut, size.width, size.height), Paint()..color = lueur);
     canvas.restore();
     canvas.drawPath(
       verre,
@@ -335,7 +335,7 @@ class _VerrePainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
         ..strokeJoin = StrokeJoin.round
-        ..color = niveau > .5 ? lumiere : fumee.withValues(alpha: .6),
+        ..color = niveau > .5 ? lueur : fumee.withValues(alpha: .6),
     );
   }
 
@@ -401,7 +401,7 @@ class _TrinquerPainter extends CustomPainter {
       Paint()
         ..shader = RadialGradient(
           colors: [
-            lumiere.withValues(alpha: .22 * approche),
+            lueur.withValues(alpha: .22 * approche),
             Colors.transparent,
           ],
         ).createShader(Rect.fromCircle(center: centre, radius: size.width * .5)),
@@ -411,7 +411,7 @@ class _TrinquerPainter extends CustomPainter {
       canvas.save();
       canvas.translate(centre.dx + cote * ecart, centre.dy);
       canvas.rotate(cote * -inclinaison);
-      _flute(canvas, size.width * .11, size.height * .5, cote == -1 ? lumiere : lumiere);
+      _flute(canvas, size.width * .11, size.height * .5, cote == -1 ? lueur : lueur);
       canvas.restore();
     }
 
@@ -420,7 +420,7 @@ class _TrinquerPainter extends CustomPainter {
       final e = ((v - .5) / .4).clamp(0.0, 1.0);
       final choc = Offset(size.width / 2, centre.dy - size.height * .40);
       final trait = Paint()
-        ..color = lumiere.withValues(alpha: 1 - e)
+        ..color = lueur.withValues(alpha: 1 - e)
         ..strokeWidth = 2.2
         ..strokeCap = StrokeCap.round;
       for (var i = 0; i < 6; i++) {
@@ -480,7 +480,7 @@ class _AffichePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final lumiere = graine.isEven ? lumiere : lumiere;
+    final lumiere = graine.isEven ? lueur : lueur;
     final rect = Offset.zero & size;
     canvas.drawRect(rect, Paint()..color = velours);
     canvas.drawCircle(

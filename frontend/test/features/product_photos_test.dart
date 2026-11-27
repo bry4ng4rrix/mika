@@ -115,4 +115,41 @@ void main() {
     expect(find.byType(PhotoViewer), findsOneWidget);
     expect(api.calls('POST', '/sales'), isEmpty, reason: 'ouvrir la photo n\'ajoute rien au panier');
   });
+
+  testWidgets('nouveau produit : les photos choisies sont envoyées après la création', (tester) async {
+    setScreenSize(tester, mobileSize);
+    final api = FakeApi();
+    stubDemoApi(api);
+    final created = {...demoProducts.first, 'id': 11};
+    api.on('POST', '/products', (_) => created, status: 201);
+    api.on('POST', '/products/11/images', (_) => created, status: 201);
+    await pumpApp(tester, api, loggedIn: demoMe());
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/products/new');
+    await settle(tester);
+    final original = pickProductPhoto;
+    addTearDown(() => pickProductPhoto = original);
+    pickProductPhoto = (_) async => XFile.fromData(_png, name: 'biere.png', mimeType: 'image/png');
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Référence *'), 'B-01');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Nom du produit *'), 'Bière');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Prix *'), '2000');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Prix de vente *'), '3000');
+    // Le formulaire est une liste : le bouton n'existe qu'une fois arrivé à l'écran.
+    final page = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
+    await tester.scrollUntilVisible(find.text('Ajouter une photo'), 200, scrollable: page);
+    await tester.tap(find.text('Ajouter une photo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choisir dans la galerie'));
+    await settle(tester);
+    expect(find.byTooltip('Retirer la photo'), findsOneWidget);
+    expect(api.calls('POST', '/products/11/images'), isEmpty, reason: 'rien n\'est envoyé avant la création');
+
+    await tester.scrollUntilVisible(find.text('Créer le produit'), 200, scrollable: page);
+    await tester.tap(find.text('Créer le produit'));
+    await settle(tester);
+
+    expect(api.calls('POST', '/products'), hasLength(1));
+    final form = api.calls('POST', '/products/11/images').single.data as FormData;
+    expect(form.files.single.value.length, _png.length, reason: 'la photo choisie part vers le nouveau produit');
+  });
 }

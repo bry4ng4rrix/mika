@@ -17,9 +17,35 @@ import 'products_repository.dart';
 
 /// Choix d'une photo : appareil photo ou galerie (Android), fichier (ordinateur).
 /// Réduite à 1600 px : l'envoi reste léger. Remplacée dans les tests (pas de galerie).
-@visibleForTesting
 Future<XFile?> Function(ImageSource source) pickProductPhoto = (source) =>
     ImagePicker().pickImage(source: source, maxWidth: 1600, maxHeight: 1600, imageQuality: 85);
+
+/// Appareil photo ou galerie (Android) ; fichier sur ordinateur et dans le navigateur.
+Future<ImageSource?> choosePhotoSource(BuildContext context) async {
+  // Sur ordinateur, pas d'appareil photo : on choisit directement un fichier.
+  if (defaultTargetPlatform != TargetPlatform.android) return ImageSource.gallery;
+  return showModalBottomSheet<ImageSource>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.photo_camera_outlined),
+            title: const Text('Prendre une photo'),
+            onTap: () => Navigator.of(context).pop(ImageSource.camera),
+          ),
+          ListTile(
+            leading: const Icon(Icons.photo_library_outlined),
+            title: const Text('Choisir dans la galerie'),
+            onTap: () => Navigator.of(context).pop(ImageSource.gallery),
+          ),
+        ],
+      ),
+    ),
+  );
+}
 
 /// Photos d'un produit : un clic ouvre la photo en grand ; ajout et suppression si autorisé.
 class ProductPhotosCard extends StatefulWidget {
@@ -36,34 +62,8 @@ class ProductPhotosCard extends StatefulWidget {
 class _ProductPhotosCardState extends State<ProductPhotosCard> {
   bool _busy = false;
 
-  Future<ImageSource?> _chooseSource() async {
-    // Sur ordinateur, pas d'appareil photo : on choisit directement un fichier.
-    if (defaultTargetPlatform != TargetPlatform.android) return ImageSource.gallery;
-    return showModalBottomSheet<ImageSource>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Prendre une photo'),
-              onTap: () => Navigator.of(context).pop(ImageSource.camera),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choisir dans la galerie'),
-              onTap: () => Navigator.of(context).pop(ImageSource.gallery),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Future<void> _add() async {
-    final source = await _chooseSource();
+    final source = await choosePhotoSource(context);
     if (source == null || !mounted) return;
     final file = await pickProductPhoto(source);
     if (file == null || !mounted) return;

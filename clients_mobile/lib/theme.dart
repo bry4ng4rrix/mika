@@ -14,7 +14,7 @@ const filet = Color(0xFF2A2A2A); // bordures
 const accent = Color(0xFFF2F2F2); // actions, éléments choisis (texte noir dessus)
 const vanille = Color(0xFFEDEDED); // texte
 const fumee = Color(0xFFA3A3A3); // texte secondaire
-const lumiere = Color(0xFFF4B544); // lumière des lampes : illustrations seulement
+const lueur = Color(0xFFF4B544); // lumière des lampes : illustrations seulement
 const erreur = Color(0xFFF0616D);
 
 /// Durées : un retour d'action est court, une entrée en scène plus lente.

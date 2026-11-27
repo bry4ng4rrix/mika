@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/dimensions.dart';
 
-/// Logo Mika (suspension allumée, fond prune), aux coins arrondis comme une icône d'application.
+/// Logo du bar (verre de vin dans le « B », fond blanc), aux coins arrondis comme une icône d'application.
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, this.size = 64});
 
